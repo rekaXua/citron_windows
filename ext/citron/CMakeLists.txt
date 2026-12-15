@@ -27,6 +27,12 @@ set_target_properties(citron_native PROPERTIES PREFIX "" SUFFIX ".${RUBY_DLEXT}"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options(citron_native PRIVATE "LINKER:--exclude-libs,ALL")
+elseif(WIN32)
+    # A DLL resolves rb_* symbols at link time, so link Ruby's import library.
+    if(NOT RUBY_LIBRARY)
+        message(FATAL_ERROR "Set RUBY_LIBRARY to the Ruby import library (rake passes it)")
+    endif()
+    target_link_libraries(citron_native PRIVATE "${RUBY_LIBRARY}")
 endif()
 if(WIN32)
     # citron_device_memory reads the GPU adapter memory performance counter.
