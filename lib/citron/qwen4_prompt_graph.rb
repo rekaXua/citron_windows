@@ -7,8 +7,8 @@ module Citron
     LOOP_MIXERS = [15,19,23,27].freeze
 
     # RADV exposes a 32-bit storage buffer range, and the Windows driver a
-    # little less (Compute::MAX_ARENA_BYTES). Larger context allocations may
-    # require fewer layers in an arena, even with compact weights.
+    # 2 GiB buffer size (Compute::MAX_ARENA_BYTES). Larger context allocations
+    # may require fewer layers in an arena, even with compact weights.
     # Layer groups whose arenas fit the VRAM this process can use: when they
     # do not, the K/V caches of the first attention layers move to system
     # memory, one layer at a time.
