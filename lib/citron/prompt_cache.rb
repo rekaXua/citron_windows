@@ -8,7 +8,9 @@ module Citron
   class SpillFile
     def self.open
       path = File.join(Dir.tmpdir,"citron-#{Process.pid}-#{Random.rand(1<<32).to_s(16)}")
-      io = File.open(path,File::RDWR|File::CREAT|File::EXCL,0600)
+      # Windows unlinks an open file only if it was opened with SHARE_DELETE,
+      # which Ruby honors in binary mode. Both flags are 0 on POSIX.
+      io = File.open(path,File::RDWR|File::CREAT|File::EXCL|File::BINARY|File::SHARE_DELETE,0600)
       File.unlink(path)
       io
     rescue SystemCallError
