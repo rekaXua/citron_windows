@@ -138,6 +138,10 @@ cmd /c "ruby bin\citron --model $model < prompt.txt"
 
 Citron writes the response as UTF-8 with LF line endings, the same bytes as on Linux. In a console window, it holds back a character that two tokens split, so the console shows whole characters.
 
+### Portable Package
+
+`rake windows_release` builds `build/release/citron-windows-x64.zip`: `citron.exe`, RubyInstaller without its Devkit, and Citron with its shaders and chat UI. `citron.exe` takes the same options as `bin\citron`. The package's extension is built for x86-64 CPUs with AVX2 instead of the build machine's CPU, and it links the GCC and winpthreads runtimes statically, so the package runs without MSYS2. The [releases](https://github.com/rekaXua/citron_windows/releases) of the Windows port are built this way.
+
 ### Differences from Linux
 
 - **Arena size.** The Windows driver reports a `maxBufferSize` of 2 GiB. Upstream allows arenas up to 4 GiB − 1 byte. On Windows, Citron splits layer groups until each arena fits in 2 GiB. This changes the layout only above about 557,056 tokens of context. To change the limit, set `CITRON_MAX_ARENA_BYTES`.
