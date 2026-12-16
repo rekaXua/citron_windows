@@ -4,6 +4,13 @@
 #include <errno.h>
 #include <unistd.h>
 
+#ifdef _WIN32
+// MinGW-w64 has no pread or pwrite. Ruby's versions take the C runtime
+// descriptor that IO#fileno returns.
+#define pread rb_w32_pread
+#define pwrite rb_w32_pwrite
+#endif
+
 typedef struct {
     VALUE owner;
     void *address;
