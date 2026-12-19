@@ -31,6 +31,23 @@ module Citron
       end
     end
 
+    # String arrays, such as the vocabulary, are skipped above. Read one on demand.
+    def strings(key)
+      File.open(@path, 'rb') do |file|
+        @io = file
+        read(8)
+        _, keys = read(16).unpack('Q<2')
+        keys.times do
+          name = string
+          type = number(4)
+          next value(type) unless name == key
+          raise ArgumentError, "#{key} is not a string array" unless type == 9 && number(4) == 8
+          return Array.new(number(10)) { string }
+        end
+      end
+      raise KeyError, "#{key} not in #{@path}"
+    end
+
     private
 
     def read(size)

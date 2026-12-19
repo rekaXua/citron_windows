@@ -355,6 +355,9 @@ void cache_write_pair() {
 #endif
     }
 }
+// LangFix token classes: the 18 of the v4 table and three Cyrillic letter
+// classes. Keep equal to LangFix::CLASSES in lib/citron/langfix.rb.
+#define LANGFIX_CLASSES 21u
 void qwen4_op() {
     if(p.op==43) {
         if(w[p.d]!=0) return;
@@ -369,10 +372,10 @@ void qwen4_op() {
     if(p.op==44) {
         if(w[p.d]!=0) {
             // This row may still hold an answer bias from the previous block.
-            if(lane<18) put(p.c+lane,0.0);
+            if(lane<LANGFIX_CLASSES) put(p.c+lane,0.0);
             return;
         }
-        // One workgroup per output position. The 18 unique rows of A share
+        // One workgroup per output position. The unique rows of A share
         // a softmax and the maximum probability used by the confidence gate.
         if(lane<30) scratch[lane]=readf(p.a+lane);
         barrier();
@@ -383,8 +386,8 @@ void qwen4_op() {
         float total=sum64(prob);
         if(lane<30) scratch[lane]=prob/total;
         barrier();
-        if(lane<18) {
-            uint gate=p.b+18*30;
+        if(lane<LANGFIX_CLASSES) {
+            uint gate=p.b+LANGFIX_CLASSES*30;
             float pm=scratch[0];
             for(uint i=1;i<30;i++) pm=max(pm,scratch[i]);
             float g=clamp((pm-readf(gate+1))/(readf(gate+2)-readf(gate+1)),0.0,1.0);

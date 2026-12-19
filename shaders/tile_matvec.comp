@@ -13,6 +13,9 @@ layout(binding=7,std430) readonly buffer TargetHead { uint head_words[]; };
 #endif
 #include "tile_dot.glsl"
 
+// LangFix token classes. Keep equal to LangFix::CLASSES in lib/citron/langfix.rb.
+#define LANGFIX_CLASSES 21u
+
 #ifndef TOKEN_TILE
 #define TOKEN_TILE 1
 #endif
@@ -118,7 +121,7 @@ void main() {
             // operands for the packed class map and per-position bias.
             if((first_format&2048u)!=0) {
                 uint cls=bitfieldExtract(w[p.ids+row/4],int(row%4)*8,8);
-                v+=uintBitsToFloat(w[p.first_stride+18*output_row+cls]);
+                v+=uintBitsToFloat(w[p.first_stride+LANGFIX_CLASSES*output_row+cls]);
             }
             w[p.outvec+output_row*p.rows+row]=floatBitsToUint(v);
         }

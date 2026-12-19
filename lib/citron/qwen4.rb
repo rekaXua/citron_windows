@@ -465,12 +465,12 @@ module Citron
         raise ArgumentError, '--langfix requires the Qwen4 v4 probe dimensions and vocabulary'
       end
 
-      @langfix = File.binread(File.expand_path('../../build/langfix.bin', __dir__))
+      @langfix = LangFix.table(@model)
       penalties_offset = 30*@emb + 30 # D and b precede the class table
-      ids_offset = penalties_offset + 18*30 + 4
+      ids_offset = penalties_offset + LangFix::CLASSES*30 + 4
       raise 'invalid LangFix table size' unless @langfix.bytesize == 4*ids_offset + @output_size
       @langfix_base = reserve(@langfix.bytesize/4)
-      scores, bias = alloc(30), alloc(18)
+      scores, bias = alloc(30), alloc(LangFix::CLASSES)
       @reasoning_input = alloc(1)
       record(0, 30, 43, x, @langfix_base, scores, @reasoning_input)
       record(0, 1, 44, scores, @langfix_base + penalties_offset, bias, @reasoning_input)
